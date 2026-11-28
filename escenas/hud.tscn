@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bjb5rt8w6d451" path="res://scripts/hud_botones.gd" id="3_botones"]
 
 [node name="HUD" type="CanvasLayer" unique_id=337991057]
+layer = 11
 script = ExtResource("1_37p78")
 
 [node name="MarcoEstado" type="Panel" parent="." unique_id=235223106]
