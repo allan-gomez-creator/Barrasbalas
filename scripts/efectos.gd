@@ -19,7 +19,7 @@ const CARPETA = "res://assets/kenney_particle_pack/"
 
 const AMARILLO = Color(1.0, 0.85, 0.3)      # el mismo amarillo tarjeta del halo del árbitro
 const ROJO = Color(0.9, 0.12, 0.12)
-const VERDE_VIDRIO = Color(0.35, 0.8, 0.45)
+const AMARILLO_LATA = Color(1.0, 0.8, 0.05)   # Corrección 4: la botella ahora es una lata amarilla
 
 var mallas = {}   # nombre del sprite → QuadMesh con su material (se crean una sola vez)
 
@@ -49,9 +49,10 @@ func tacleo(posicion):
 	chispazo(posicion, "star_04", 8, ROJO, 0.45, 3.0, 5.0, 0.5, 0.8, 0.0)
 
 
-# La botella choca: pedazos de vidrio verde que caen.
+# La lata choca: pedazos amarillos que caen y un chorro de espuma blanca.
 func botella_rota(posicion):
-	chispazo(posicion, "dirt_02", 16, VERDE_VIDRIO, 0.7, 2.0, 4.5, 0.25, 0.5, -12.0)
+	chispazo(posicion, "dirt_02", 14, AMARILLO_LATA, 0.7, 2.0, 4.5, 0.25, 0.5, -12.0)
+	chispazo(posicion, "smoke_05", 6, Color(1.0, 0.98, 0.9), 0.5, 0.8, 1.8, 0.3, 0.6, -2.0)
 	chispazo(posicion, "star_04", 4, Color.WHITE, 0.3, 1.0, 2.0, 0.5, 0.7, 0.0)
 
 

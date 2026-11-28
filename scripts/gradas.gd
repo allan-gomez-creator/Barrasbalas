@@ -77,10 +77,35 @@ func color_de_zona(x):
 	return colores_zona[-1][1]
 
 
+# Corrección 4 - Allan: con la luz de la tarde los escalones de las sillas se
+# veían como una sola mancha de color. Este material oscurece siempre las caras
+# que miran al frente (el "contraescalón") y deja claras las de arriba, así los
+# escalones se notan a cualquier hora, sin depender del sol.
+const SHADER_SILLAS = """
+shader_type spatial;
+uniform vec4 color : source_color = vec4(1.0);
+uniform float frente = 0.5;
+varying vec3 normal_mundo;
+void vertex() {
+	normal_mundo = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+}
+void fragment() {
+	float arriba = clamp(normalize(normal_mundo).y, 0.0, 1.0);
+	ALBEDO = color.rgb * mix(frente, 1.0, arriba);
+	ROUGHNESS = 0.85;
+}
+"""
+var shader_sillas = null
+
+
 # La estructura blanca pasa a concreto y las sillas rojas al color de la zona.
 func pintar(tribuna, color_sillas):
-	var sillas = StandardMaterial3D.new()
-	sillas.albedo_color = color_sillas
+	if shader_sillas == null:
+		shader_sillas = Shader.new()
+		shader_sillas.code = SHADER_SILLAS
+	var sillas = ShaderMaterial.new()
+	sillas.shader = shader_sillas
+	sillas.set_shader_parameter("color", color_sillas)
 	for malla in tribuna.find_children("*", "MeshInstance3D", true, false):
 		for s in malla.mesh.get_surface_count():
 			var mat = malla.mesh.surface_get_material(s)

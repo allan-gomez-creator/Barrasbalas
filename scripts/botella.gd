@@ -50,7 +50,9 @@ func _al_tocar(cuerpo):
 		if cuerpo.has_method("recibir_danio"):
 			print("la botella le dio al árbitro")
 			cuerpo.recibir_danio(danio)
+		get_tree().call_group("efectos", "botella_rota", global_position)
 		queue_free()
 		return
 	if cuerpo is StaticBody3D:
+		get_tree().call_group("efectos", "botella_rota", global_position)
 		queue_free()   # se rompió contra el piso, una tribuna o una pared
