@@ -50,20 +50,71 @@ func letrero(zona):
 	add_child(texto)
 
 
-# Un trapo de dos franjas con un mensaje, colgado del frente de las gradas.
+# Corrección 4 - Allan: los trapos parecían plataformas (cajas blancas planas).
+# Ahora se ven como tela pintada por la barra, colgada de la baranda con cuerdas:
+# tela oscura con ondas, franjas del color de la zona, flecos abajo, letras
+# blancas y un poco torcida. Nada que se parezca a algo donde subirse.
 func trapo(x, mensaje, color_a, color_b):
 	var y = 1.85
-	caja(Vector3(3.2, 0.38, 0.03), Vector3(x, y + 0.19, Z_TRAPO), color_a)
-	caja(Vector3(3.2, 0.38, 0.03), Vector3(x, y - 0.19, Z_TRAPO), color_b)
+	var ancho = 3.4
+	var alto = 0.62
+	var giro = 3.0 if int(x) % 2 == 0 else -3.0    # unos torcidos para un lado y otros para el otro
+	var nodo = Node3D.new()
+	nodo.name = "Trapo"
+	nodo.position = Vector3(x, y, Z_TRAPO + 0.06)
+	nodo.rotation_degrees = Vector3(0, 0, giro)
+	add_child(nodo)
+	# La tela: tiras verticales con ondas, para que se vea como tela y no como tabla.
+	var tiras = 12
+	var tela = Color(0.1, 0.1, 0.12)
+	for i in tiras:
+		var t = MeshInstance3D.new()
+		var malla = BoxMesh.new()
+		malla.size = Vector3(ancho / tiras + 0.01, alto, 0.02)
+		t.mesh = malla
+		var fx = -ancho / 2 + (i + 0.5) * ancho / tiras
+		t.position = Vector3(fx, -abs(fx) * 0.03, sin(i * 1.3) * 0.035)
+		t.rotation_degrees = Vector3(0, 10.0 if i % 2 == 0 else -10.0, 0)
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = tela.lightened(0.06 if i % 2 == 0 else 0.0)
+		mat.roughness = 1.0
+		t.material_override = mat
+		nodo.add_child(t)
+	# Franjas del color de la zona arriba y abajo.
+	for lado in [1, -1]:
+		var franja = caja_en(nodo, Vector3(ancho, 0.07, 0.03), Vector3(0, lado * (alto / 2 - 0.05), 0.05), color_a)
+		franja.name = "FranjaTrapo"
+	# Flecos abajo.
+	for i in 17:
+		var fx = -ancho / 2 + 0.1 + i * (ancho - 0.2) / 16.0
+		caja_en(nodo, Vector3(0.03, 0.12, 0.01), Vector3(fx, -alto / 2 - 0.06, 0.03), color_a)
+	# Cuerdas a la baranda.
+	for lado in [-1, 1]:
+		var cuerda = caja_en(nodo, Vector3(0.025, 0.42, 0.02), Vector3(lado * (ancho / 2 - 0.15), alto / 2 + 0.2, 0.0), Color(0.85, 0.82, 0.7))
+		cuerda.rotation_degrees = Vector3(0, 0, lado * 12.0)
+	# El mensaje, pintado a mano: blanco con borde del color de la zona.
 	var texto = Label3D.new()
 	texto.text = mensaje
 	texto.pixel_size = 0.006
-	texto.font_size = 56
-	texto.outline_size = 10
-	texto.modulate = Color(0.08, 0.08, 0.1) if color_b.v > 0.8 else Color(1, 1, 1)
-	texto.outline_modulate = color_b
-	texto.position = Vector3(x, y, Z_TRAPO + 0.03)
-	add_child(texto)
+	texto.font_size = 60
+	texto.outline_size = 14
+	texto.modulate = Color(0.98, 0.98, 0.95) if color_b.v > 0.9 else color_b
+	texto.outline_modulate = color_a.darkened(0.2)
+	texto.position = Vector3(0, 0, 0.09)
+	nodo.add_child(texto)
+
+
+func caja_en(padre, tamano, posicion, color):
+	var m = MeshInstance3D.new()
+	var malla = BoxMesh.new()
+	malla.size = tamano
+	m.mesh = malla
+	m.position = posicion
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = color
+	m.material_override = mat
+	padre.add_child(m)
+	return m
 
 
 func caja(tamano, posicion, color):

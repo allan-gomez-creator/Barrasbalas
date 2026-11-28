@@ -9,6 +9,14 @@ extends Node3D
 
 @export var torres_x: Array[float] = [-8.0, 12.0, 32.0, 52.0]   # dónde va cada torre
 @export var prender_bajo = 0.35        # se prenden cuando el sol baja de este factor (0 = noche, 1 = mediodía)
+# Corrección 4: antes se prendían de una vez con toda la fuerza a las 5:20 p. m.,
+# con el cielo todavía claro, y la pantalla quedaba con demasiado brillo.
+# Ahora arrancan suaves (15 %) y suben a medida que oscurece, hasta el 100 %
+# cuando ya es de noche. Así no encandilan de día ni dejan la cancha a oscuras.
+@export var nivel_minimo = 0.15
+@export var brillo_panel = 1.2
+var nivel = 0.0              # cuánto alumbran según la hora (0 a 1)
+var estado: Array[float] = []   # cuánto está prendida cada torre (parpadeo al arrancar)
 @export var energia_reflector = 5.0
 @export var energia_general = 0.9   # la luz pareja que deja ver a los barristas de noche
 @export var segundos_entre_torres = 0.5
@@ -63,6 +71,11 @@ func _process(_delta):
 		prender()
 	elif prendidas and f > prender_bajo + 0.05:
 		apagar()
+	var nuevo = clampf(1.0 - f / prender_bajo, nivel_minimo, 1.0)
+	if prendidas and absf(nuevo - nivel) > 0.01:
+		nivel = nuevo
+		for i in paneles.size():
+			aplicar(i)
 
 
 # Una torre: el poste, el panel de luces y el reflector que apunta a la cancha.
@@ -95,6 +108,7 @@ func armar_torre(x):
 	panel.material_override = luz
 	torre.add_child(panel)
 	paneles.append(luz)
+	estado.append(0.0)
 
 	var reflector = SpotLight3D.new()
 	reflector.position = Vector3(0, ALTO_TORRE, 0.5)
@@ -111,6 +125,7 @@ func armar_torre(x):
 
 func prender():
 	prendidas = true
+	nivel = clampf(1.0 - CicloDia.factor_sol(sistema_sol.ciclo.hora) / prender_bajo, nivel_minimo, 1.0)
 	print("LucesEstadio: se prenden las torres")
 	for i in paneles.size():
 		var t = create_tween()
@@ -130,7 +145,13 @@ func apagar():
 
 
 func poner_torre(i, cuanto):
-	paneles[i].emission_energy_multiplier = 2.0 * cuanto
+	estado[i] = cuanto
+	aplicar(i)
+
+
+func aplicar(i):
+	var cuanto = estado[i] * nivel
+	paneles[i].emission_energy_multiplier = brillo_panel * cuanto
 	reflectores[i].light_energy = energia_reflector * cuanto
 	# La luz general sube a medida que se prenden las torres.
 	var prendidas_ya = 0.0
