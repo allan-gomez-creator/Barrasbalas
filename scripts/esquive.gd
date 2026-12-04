@@ -14,6 +14,8 @@ enum Estado { LISTO, ACTIVO, RECARGA }
 @export var vida_copia = 0.3	# s que tarda cada copia en borrarse
 @export var color_copia = Color(0.35, 0.8, 1.0, 0.55)	# celeste transparente
 @export var color_brillo = Color(0.6, 0.9, 1.0, 0.4)	# lo que se pinta encima del arbitro
+@export var destellos_listo = 2	# veces que destella cuando el esquive se vuelve a cargar
+@export var duracion_destello = 0.08	# s de cada destello (y lo mismo apagado)
 @onready var pj = get_parent()
 
 var estado = Estado.LISTO
@@ -42,6 +44,7 @@ func _physics_process(delta):
 		Estado.RECARGA:
 			if tiempo <= 0.001:
 				estado = Estado.LISTO
+				avisar_listo()
 
 
 func empezar():
@@ -72,6 +75,19 @@ func terminar():
 func pintar_brillo(si):
 	for m in pj.get_node("Modelo").find_children("*", "MeshInstance3D", true, false):
 		m.material_overlay = brillo if si else null
+
+# El esquive ya se cargo: el arbitro destella en celeste unas veces.
+# Si el jugador esquiva mientras destella, se corta: manda el brillo del esquive.
+func avisar_listo():
+	for i in destellos_listo:
+		pintar_brillo(true)
+		await get_tree().create_timer(duracion_destello).timeout
+		if estado == Estado.ACTIVO:
+			return
+		pintar_brillo(false)
+		await get_tree().create_timer(duracion_destello).timeout
+		if estado == Estado.ACTIVO:
+			return
 
 
 # Deja una copia del arbitro quieta, en la pose de este momento, que se borra sola.
