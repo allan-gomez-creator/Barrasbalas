@@ -67,8 +67,8 @@ signal victoria
 
 @export_group("Tiempo muerto")
 @export var duracion_descanso = 10.0
-@export var agua_cerca = 2.0         # m: el agua sale a un lado del árbitro, entre esta distancia...
-@export var agua_lejos = 5.5         # ...y esta (antes era fija en la zona 1)
+@export var agua_cerca = 4.5         # m: el agua sale a un lado del árbitro, entre esta distancia...
+@export var agua_lejos = 8.0         # ...y esta (antes era fija en la zona 1)
 @export var agua_y = 0.5
 
 enum Fase { OLEADA, DESCANSO, ESPERA_META, FIN }
@@ -369,31 +369,42 @@ func sacar_agua():
 	if escena_agua == null:
 		return
 	agua_actual = escena_agua.instantiate()
-	var x = lugar_del_agua()
-	agua_actual.position = Vector3(x, agua_y, 0)   # antes de add_child, para que flote desde ahí
+	var lugar = lugar_del_agua()
+	agua_actual.position = lugar   # antes de add_child, para que flote desde ahí
 	add_child(agua_actual)
-	print("salió el agua en x = ", snappedf(x, 0.1))
+	print("salió el agua en x = ", snappedf(lugar.x, 0.1), ", y = ", snappedf(lugar.y, 0.01))
 
 
-# Un lado del árbitro al azar, a 2–5.5 m. Si hay una pared o una barrera
-# en medio (un rayo choca con algo), prueba el otro lado.
+# Corrección 8 - Allan: el agua sale más lejos (4.5–8 m), para que haya que ir
+# a buscarla, pero siempre dentro de la pantalla y sin cruzar una barrera
+# cerrada (eso lo resuelve x_cerca_del_arbitro de la zona de juego).
+# Y cae ENCIMA de lo que haya en esa x (piso, tribuna o plataforma): antes
+# salía siempre a 0.5 m del piso y quedaba metida dentro de las tribunas.
 func lugar_del_agua():
 	if arbitro == null:
-		return 0.0
+		return Vector3(0, agua_y, 0)
 	var x = arbitro.global_position.x
-	var distancia = randf_range(agua_cerca, agua_lejos)
-	var lados = [1.0, -1.0] if randf() < 0.5 else [-1.0, 1.0]
+	var zona = get_tree().get_first_node_in_group("zona_juego")
+	if zona and zona.has_method("x_cerca_del_arbitro"):
+		var nueva = zona.x_cerca_del_arbitro(agua_cerca, agua_lejos)
+		if nueva != null:
+			x = nueva
+	return Vector3(x, piso_en(x) + agua_y, 0)
+
+
+# La altura de lo más alto que haya en esa x: un rayo que baja desde 6 m.
+# Ignora a los personajes y a las barreras de la policía (son altas y delgadas).
+func piso_en(x):
 	var espacio = arbitro.get_world_3d().direct_space_state
-	for lado in lados:
-		var desde = Vector3(x, agua_y + 0.3, 0)
-		var hasta = Vector3(x + lado * distancia, agua_y + 0.3, 0)
-		var consulta = PhysicsRayQueryParameters3D.create(desde, hasta)
-		consulta.exclude = [arbitro.get_rid()]
-		if espacio.intersect_ray(consulta).is_empty():
-			return x + lado * distancia
-	return x   # encerrado: sale donde está el árbitro
-
-
+	var consulta = PhysicsRayQueryParameters3D.create(Vector3(x, 6.0, 0), Vector3(x, -1.0, 0))
+	for intento in 8:
+		var golpe = espacio.intersect_ray(consulta)
+		if golpe.is_empty():
+			return 0.0
+		if golpe.collider is StaticBody3D and not golpe.collider.is_in_group("barreras"):
+			return golpe.position.y
+		consulta.exclude = consulta.exclude + [golpe.rid]
+	return 0.0
 # ---------- Final ----------
 
 # Terminó la oleada 8: la policía saca a la barra y el túnel se abre.
