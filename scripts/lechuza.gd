@@ -14,7 +14,7 @@ extends CharacterBody3D
 enum Estado { VOLAR, AVISO, PICADA, SUBIR, CIEGA, ASUSTADA }
 
 @export var objetivo: Node3D          # vacío = busca al árbitro por el grupo "arbitro"
-@export var vida = 2                  # 2 tarjetas
+@export var vida = 5                  # 2 tarjetas
 @export var puntos = 200
 @export var danio = 1
 
@@ -25,7 +25,7 @@ enum Estado { VOLAR, AVISO, PICADA, SUBIR, CIEGA, ASUSTADA }
 @export var rapidez = 6.0             # m/s volando normal
 
 @export_group("Picada")
-@export var cada_cuanto = 4.0         # s entre un chillido y el siguiente (aviso incluido)
+@export var cada_cuanto = 2.5         # s entre un chillido y el siguiente (aviso incluido)
 @export var tiempo_aviso = 0.5        # s en violeta antes de lanzarse
 @export var rapidez_picada = 11.0     # m/s bajando
 @export var radio_golpe = 0.9         # m entre la lechuza y el pecho del árbitro para golpearlo
@@ -54,6 +54,7 @@ var ala_d: Node3D
 var aleteo = "volar"       # volar, picada o asustada
 var mallas = []
 var tinte: StandardMaterial3D
+var blanco: StandardMaterial3D
 var alerta: Label3D
 var sombra: MeshInstance3D
 var chillido: AudioStreamPlayer
@@ -174,6 +175,7 @@ func cegar(segundos):
 
 
 # La llaman las tarjetas del árbitro (apuntar.gd).
+# La llaman las tarjetas del árbitro (apuntar.gd).
 func recibir_golpe(danio_recibido):
 	if estado == Estado.ASUSTADA:
 		return
@@ -181,6 +183,18 @@ func recibir_golpe(danio_recibido):
 	print(name, ": vida ", vida)
 	if vida <= 0:
 		asustarse()
+	else:
+		destello()
+
+
+# Corrección 8: un destello blanco de 0.1 s en cada tarjeta, para que se note
+# que le dio aunque todavía no se vaya.
+func destello():
+	for m in mallas:
+		m.material_overlay = blanco
+	await get_tree().create_timer(0.1).timeout
+	if estado != Estado.ASUSTADA:
+		marcar_peligro(estado == Estado.AVISO or estado == Estado.PICADA)
 
 
 # Con 2 tarjetas se asusta: suma los puntos y se va volando hacia arriba.
@@ -276,8 +290,11 @@ func armar_caja():
 	box.size = caja * tamano
 	forma.shape = box
 	forma.position = Vector3.ZERO   # centrada en el cubo
-
 # ---------- El aviso: violeta, "!" y chillido ----------
+	blanco = StandardMaterial3D.new()
+	blanco.albedo_color = Color(1, 1, 1, 0.8)
+	blanco.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	blanco.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
 func preparar_aviso():
 	tinte = StandardMaterial3D.new()
@@ -304,7 +321,7 @@ func marcar_peligro(si):
 		alerta.visible = si
 
 
-# El chillido: el pito del árbitro más agudo (no hay sonido de lechuza en el proyecto).
+# El chillido: el pito del árbitro más agudo
 func preparar_chillido():
 	chillido = AudioStreamPlayer.new()
 	if ResourceLoader.exists("res://sonidos/pito.wav"):
