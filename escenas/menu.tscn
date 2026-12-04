@@ -202,17 +202,17 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -340.0
-offset_top = -270.0
-offset_right = 340.0
-offset_bottom = 270.0
+offset_left = -400.0
+offset_top = -306.0
+offset_right = 400.0
+offset_bottom = 306.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("Panel_solido")
 
 [node name="Caja" type="VBoxContainer" parent="Interfaz/Pantalla/PanelComoJugar" unique_id=1177013848]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="Titulo" type="Label" parent="Interfaz/Pantalla/PanelComoJugar/Caja" unique_id=1708107405]
 layout_mode = 2
@@ -223,18 +223,38 @@ horizontal_alignment = 1
 
 [node name="Texto" type="Label" parent="Interfaz/Pantalla/PanelComoJugar/Caja" unique_id=696599548]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "Eres el árbitro y la barra invadió la cancha.
 Sobrevive a las 8 oleadas y llega al túnel de camerinos.
 
 Moverse: A  D  o flechas        Saltar: Espacio
 Tarjeta: apunta con el mouse y clic izquierdo
-Aerosol: clic derecho (ciega a la barra 3 s)
-Esquivar: Shift        Rodar: Q
-Pausa: Esc
+Esquivar: Shift        Rodar: Q        Pausa: Esc"
+autowrap_mode = 3
 
-Violeta y \"!\": ese barrista va a atacar.
+[node name="TituloAerosol" type="Label" parent="Interfaz/Pantalla/PanelComoJugar/Caja" unique_id=563436099]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+text = "Aerosol: clic derecho"
+
+[node name="TextoAerosol" type="Label" parent="Interfaz/Pantalla/PanelComoJugar/Caja" unique_id=1438742326]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "- No hay que apuntar: rocía a todos los barristas que estén cerca de ti.
+  La onda blanca te muestra hasta dónde llega.
+- Los deja ciegos 3 segundos: no te persiguen, no te tiran latas
+  y la lechuza no se lanza. Aprovecha para sacarles tarjeta o escapar.
+- No los expulsa: solo los frena. Los ciegos tienen estrellitas en la cabeza.
+- Tienes 2 por oleada y se recargan en cada tiempo muerto.
+  Arriba a la izquierda dice cuántos te quedan."
+autowrap_mode = 3
+
+[node name="Consejos" type="Label" parent="Interfaz/Pantalla/PanelComoJugar/Caja" unique_id=1886574087]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 18
+text = "Violeta y \"!\": ese barrista va a atacar.
 En el tiempo muerto toma agua para recuperar energía."
 autowrap_mode = 3
 
