@@ -3,7 +3,7 @@ extends CanvasLayer
 # entra al túnel (Mejora 3). El juego queda en pausa; con R, Enter o el botón
 # se vuelve a empezar.
 # Mejora 3: además muestra los puntos y el récord, que lleva el puntaje de
-# Juan Manuel. ⚠️ Lee las variables "puntos", "record" y "record_nuevo" del
+# Juan Manuel. Lee las variables "total", "record" y "record_nuevo" del
 # nodo del grupo "puntaje": si en su script se llaman distinto, cambiar aquí
 # solo esos tres nombres (función mostrar_puntos).
 
@@ -17,8 +17,11 @@ func _ready():
 
 
 func mostrar(energia, tiempo_texto, oleadas):
-	$Fondo/Caja/Detalle.text = "Sobreviviste a las %d oleadas\nEnergía %d / 5   ·   Tiempo %s" % [
-		oleadas, energia, tiempo_texto]
+	# Corrección 6: el máximo sale del árbitro (con Preparación física puede ser 6 o 7).
+	var arbitro = get_tree().get_first_node_in_group("arbitro")
+	var maximo = arbitro.energia_max if arbitro else 5
+	$Fondo/Caja/Detalle.text = "Sobreviviste a las %d oleadas\nEnergía %d / %d   ·   Tiempo %s" % [
+		oleadas, energia, maximo, tiempo_texto]
 	mostrar_puntos()
 
 

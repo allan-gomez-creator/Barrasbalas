@@ -100,7 +100,7 @@ var historial = []     # un resumen por oleada
 
 func _ready():
 	add_to_group("oleadas")   # así el HUD encuentra este nodo
-	# Respaldo: si en el Inspector quedaronaaaaaaa vacíos, se cargan solos.
+	# Respaldo: si en el Inspector quedaron vacíos, se cargan solos.
 	if escena_enemigo == null:
 		push_warning("Oleadas: 'Escena Enemigo' estaba vacío, uso res://escenas/tacleador.tscn")
 		escena_enemigo = load("res://escenas/tacleador.tscn")

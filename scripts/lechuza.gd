@@ -1,6 +1,6 @@
 extends CharacterBody3D
 # Corrección 2 - Juan Manuel: la lechuza del Metropolitano (el enemigo aéreo).
-# - Vuela a 4 m de alto, de lado a lado, siguiendo al árbitro.
+# - Vuela a 5 m de alto, de lado a lado, siguiendo al árbitro.
 # - Cada 4 s chilla, se pinta de violeta 0.5 s (el aviso) y se lanza en picada
 #   al punto donde estaba el árbitro. Una sombra en el piso marca ese punto.
 # - Si lo alcanza, le quita 1 de energía. Con el esquive (Shift) se le escapa.
@@ -139,7 +139,7 @@ func cambiar_a(nuevo):
 			aleteo = "asustada"
 
 
-# Va de lado a lado sobre el árbitro, a 4 m de alto.
+# Va de lado a lado sobre el árbitro, a 5 m de alto.
 func volar(delta):
 	t += delta
 	var x = objetivo.global_position.x + sin(t * PI / vaiven) * ancho

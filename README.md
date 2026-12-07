@@ -64,11 +64,11 @@ Su única defensa: **tarjetas, reflejos y un aerosol**.
 - [x] Dos tipos de barrista y sistema de oleadas con dificultad progresiva
 - [x] HUD, puntaje, combos, récord y pantallas de victoria y derrota
 - [x] Estadio con tribunas, público, iluminación y cánticos
-- [ ] Enemigo aéreo
-- [ ] Power-ups entre oleadas
-- [ ] Efectos visuales de impacto y pulido de arte
+- [x] Enemigo aéreo: la lechuza del Metropolitano
+- [x] Ayudas (power-ups) entre oleadas
+- [x] Efectos visuales de impacto y pulido de arte
+- [x] Publicación en itch.io: https://allan-gomez-creator.itch.io/barrasbalas
 - [ ] Jefe final: *el capo de la barra*
-- [ ] Publicación en itch.io
 
 ---
 

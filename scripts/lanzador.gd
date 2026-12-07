@@ -129,6 +129,7 @@ func recibir_golpe(danio_recibido):
 		print(name, " expulsado")
 		remove_from_group("barristas")   # para que las oleadas ya no lo cuenten
 		get_tree().call_group("puntaje", "sumar", puntos, global_position)
+		get_tree().call_group("efectos", "expulsion", global_position + Vector3(0, 1.0, 0))   # Corrección 6
 		queue_free()
 
 

@@ -69,11 +69,9 @@ assets/kenney_fonts/kenney_blocks.ttf       -> título del menú
 MÚSICA
 ------
 cantico.mp3
-  Cántico de la barra hecho por el equipo (Corrección 2, jueves 26): bombo,
-  redoblante, platillos, trompeta y la tribuna cantando "oh", con una melodía
-  propia. Se generó por código, sin grabaciones ni muestras de nadie.
-  Dura 29 s y se repite sin corte. Lo entregamos como CC0.
-  (Reemplaza al cántico de antes, que venía de YouTube y no tenía licencia libre.)
+  Cántico de barra tomado de un video de YouTube (entró el 13 de noviembre).
+  No es del equipo ni tiene licencia libre. El profe autorizó usarlo mientras
+  el juego no se venda; si algún día se vende, hay que cambiarlo.
 
 
 ESTADIO
