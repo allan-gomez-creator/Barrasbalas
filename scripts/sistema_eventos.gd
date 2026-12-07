@@ -11,11 +11,6 @@ static func decaer(actual: float, base: float, k: float, dt: float) -> float:
 func _ready() -> void:
 	luz_evento.light_energy = 0.0
 	_conectar.call_deferred()
-	# PRUEBA (borrar al terminar): debe imprimir 0.199
-	var e := 4.0
-	for i in 30:
-		e = decaer(e, 0.0, 6.0, 1.0 / 60.0)
-	print(snappedf(e, 0.001))
 
 func _conectar() -> void:
 	for d in get_tree().get_nodes_in_group("disparadores"):

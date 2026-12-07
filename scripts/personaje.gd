@@ -61,6 +61,7 @@ func recibir_danio(cantidad):
 	energia = max(energia - cantidad, 0)
 	energia_cambio.emit(energia)
 	evento.emit(global_position)
+	get_tree().call_group("efectos", "tacleo", global_position + Vector3(0, 0.9, 0))   # Corrección 6
 	print("energía ", energia, " / ", energia_max)
 	if energia == 0:
 		muerto = true

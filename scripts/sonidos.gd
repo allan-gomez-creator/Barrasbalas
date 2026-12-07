@@ -4,9 +4,7 @@ extends Node
 #  - Pito: cuando empieza cada oleada (señal oleada_empieza de las oleadas)
 #    y tres pitazos al ganar (señal victoria).
 #  - Golpe: cuando la energía del árbitro baja (señal energia_cambio).
-#  - Puntos: cuando sube el puntaje (variable "puntos" del nodo del grupo "puntaje").
-#    ⚠️ Si en el script de Juan Manuel la variable se llama distinto, cambiar
-#    solo la palabra "puntos" en _process().
+#  - Puntos: cuando sube el puntaje (variable "total" del nodo del grupo "puntaje").
 # Los sonidos están en la carpeta sonidos/: el golpe y los puntos son del paquete
 # "Interface Sounds" de Kenney (CC0); el pito lo generamos por código, porque
 # Kenney no tiene pito de árbitro. Los créditos están en sonidos/CREDITOS.txt.

@@ -14,8 +14,6 @@ static func energia(base: float, amp: float, r: float) -> float:
 func _ready() -> void:
 	ruido.seed = semilla
 	ruido.frequency = 1.0
-	# PRUEBA (borrar al terminar): debe imprimir 2.6 y 1.4
-	print(energia(2.0, 0.3, 1.0), " ", energia(2.0, 0.3, -1.0))
 
 func _process(delta: float) -> void:
 	t += delta
